@@ -5,14 +5,26 @@ import { Route, Switch } from "wouter";
 import ErrorBoundary from "./components/ErrorBoundary";
 import { ThemeProvider } from "./contexts/ThemeContext";
 import Home from "./pages/Home";
+import Analysis from "./pages/Analysis";
+import History from "./pages/History";
 
 function Router() {
-  // make sure to consider if you need authentication for certain routes
+  // تحديد المسارات المتاحة في التطبيق
   return (
     <Switch>
+      {/* الصفحة الرئيسية - تحتوي على واجهة البحث والتحليل */}
       <Route path={"/"} component={Home} />
+      
+      {/* صفحة التحليل - تعرض نتائج تحليل الغذاء التفصيلية */}
+      <Route path={"/analysis"} component={Analysis} />
+      
+      {/* صفحة السجل والتاريخ - تعرض جميع التحليلات السابقة */}
+      <Route path={"/history"} component={History} />
+      
+      {/* صفحة الخطأ 404 */}
       <Route path={"/404"} component={NotFound} />
-      {/* Final fallback route */}
+      
+      {/* المسار الافتراضي للصفحات غير الموجودة */}
       <Route component={NotFound} />
     </Switch>
   );
