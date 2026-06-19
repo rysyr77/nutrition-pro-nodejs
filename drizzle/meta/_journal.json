@@ -1,19 +1,12 @@
 {
   "version": "7",
-  "dialect": "mysql",
+  "dialect": "postgresql",
   "entries": [
     {
       "idx": 0,
-      "version": "5",
-      "when": 1779558320704,
-      "tag": "0000_acoustic_mockingbird",
-      "breakpoints": true
-    },
-    {
-      "idx": 1,
-      "version": "5",
-      "when": 1779558574022,
-      "tag": "0001_pink_amazoness",
+      "version": "7",
+      "when": 1781872268150,
+      "tag": "0000_workable_maddog",
       "breakpoints": true
     }
   ]

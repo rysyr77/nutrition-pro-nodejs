@@ -1,15 +1,25 @@
-import { int, mysqlEnum, mysqlTable, text, timestamp, varchar } from "drizzle-orm/mysql-core";
+import { integer, pgEnum, pgTable, text, timestamp, varchar, serial } from "drizzle-orm/pg-core";
+
+/**
+ * تعريف Enum للأدوار (مستخدم عادي أو مسؤول)
+ */
+const roleEnum = pgEnum("role", ["user", "admin"]);
+
+/**
+ * تعريف Enum لمستويات الأمان
+ */
+const safetyLevelEnum = pgEnum("safetyLevel", ["safe", "caution", "dangerous"]);
 
 /**
  * جدول المستخدمين - يحتوي على معلومات المستخدمين الذين يستخدمون التطبيق
  * يتم ربط جميع البيانات الأخرى بهذا الجدول عبر معرّف المستخدم
  */
-export const users = mysqlTable("users", {
+export const users = pgTable("users", {
   /**
    * معرّف فريد للمستخدم - يتم إنشاؤه تلقائياً من قبل قاعدة البيانات
    * يُستخدم كمفتاح أساسي لربط البيانات الأخرى
    */
-  id: int("id").autoincrement().primaryKey(),
+  id: serial("id").primaryKey(),
   
   /**
    * معرّف Manus OAuth الفريد - يتم الحصول عليه من خلال عملية تسجيل الدخول
@@ -27,13 +37,13 @@ export const users = mysqlTable("users", {
   loginMethod: varchar("loginMethod", { length: 64 }),
   
   // دور المستخدم (مستخدم عادي أو مسؤول)
-  role: mysqlEnum("role", ["user", "admin"]).default("user").notNull(),
+  role: roleEnum("role").default("user").notNull(),
   
   // تاريخ إنشاء الحساب
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   
   // تاريخ آخر تحديث للحساب
-  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().notNull(),
   
   // تاريخ آخر دخول للمستخدم
   lastSignedIn: timestamp("lastSignedIn").defaultNow().notNull(),
@@ -47,9 +57,9 @@ export type InsertUser = typeof users.$inferInsert;
  * يتم البحث فيه عند إدخال اسم الغذاء أو عند تحليل صورة
  * يحتوي على المعلومات الغذائية الكاملة لكل غذاء
  */
-export const foods = mysqlTable("foods", {
+export const foods = pgTable("foods", {
   // معرّف فريد للغذاء
-  id: int("id").autoincrement().primaryKey(),
+  id: serial("id").primaryKey(),
   
   // اسم الغذاء بالعربية (مثل: تفاح، برتقال، دجاج مشوي)
   nameAr: varchar("nameAr", { length: 255 }).notNull(),
@@ -61,34 +71,34 @@ export const foods = mysqlTable("foods", {
   description: text("description"),
   
   // السعرات الحرارية لكل 100 جرام من الغذاء
-  calories: int("calories").notNull(),
+  calories: integer("calories").notNull(),
   
   // كمية البروتين بالجرام (لكل 100 جرام)
-  protein: int("protein").notNull(),
+  protein: integer("protein").notNull(),
   
   // كمية الدهون بالجرام (لكل 100 جرام)
-  fat: int("fat").notNull(),
+  fat: integer("fat").notNull(),
   
   // كمية الكربوهيدرات بالجرام (لكل 100 جرام)
-  carbohydrates: int("carbohydrates").notNull(),
+  carbohydrates: integer("carbohydrates").notNull(),
   
   // كمية الألياف بالجرام (لكل 100 جرام)
-  fiber: int("fiber").notNull().default(0),
+  fiber: integer("fiber").notNull().default(0),
   
   // كمية الصوديوم بالملليجرام (لكل 100 جرام)
-  sodium: int("sodium").notNull().default(0),
+  sodium: integer("sodium").notNull().default(0),
   
   // كمية الكالسيوم بالملليجرام (لكل 100 جرام)
-  calcium: int("calcium").notNull().default(0),
+  calcium: integer("calcium").notNull().default(0),
   
   // كمية الحديد بالملليجرام (لكل 100 جرام)
-  iron: int("iron").notNull().default(0),
+  iron: integer("iron").notNull().default(0),
   
   // كمية فيتامين C بالملليجرام (لكل 100 جرام)
-  vitaminC: int("vitaminC").notNull().default(0),
+  vitaminC: integer("vitaminC").notNull().default(0),
   
   // كمية فيتامين A بالميكروجرام (لكل 100 جرام)
-  vitaminA: int("vitaminA").notNull().default(0),
+  vitaminA: integer("vitaminA").notNull().default(0),
   
   // رابط صورة الغذاء (يتم تخزينها في S3)
   imageUrl: varchar("imageUrl", { length: 500 }),
@@ -97,13 +107,13 @@ export const foods = mysqlTable("foods", {
   category: varchar("category", { length: 100 }).notNull(),
   
   // هل الغذاء يُعتبر صحياً (1 = صحي، 0 = غير صحي)
-  isHealthy: int("isHealthy").default(1),
+  isHealthy: integer("isHealthy").default(1),
   
   // تاريخ إضافة الغذاء إلى قاعدة البيانات
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   
   // تاريخ آخر تحديث لمعلومات الغذاء
-  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().notNull(),
 });
 
 export type Food = typeof foods.$inferSelect;
@@ -114,9 +124,9 @@ export type InsertFood = typeof foods.$inferInsert;
  * يُستخدم لتحليل المكونات والكشف عن المواد الضارة والحساسيات
  * مثل: السكر، الملح، الزيوت المهدرجة، الألوان الصناعية، إلخ
  */
-export const ingredients = mysqlTable("ingredients", {
+export const ingredients = pgTable("ingredients", {
   // معرّف فريد للمكون
-  id: int("id").autoincrement().primaryKey(),
+  id: serial("id").primaryKey(),
   
   // اسم المكون بالعربية (مثل: سكر، ملح، زيت نخيل)
   nameAr: varchar("nameAr", { length: 255 }).notNull(),
@@ -133,22 +143,22 @@ export const ingredients = mysqlTable("ingredients", {
    * - caution: يجب استهلاكه بحذر وباعتدال
    * - dangerous: خطير ويجب تجنبه قدر الإمكان
    */
-  safetyLevel: mysqlEnum("safetyLevel", ["safe", "caution", "dangerous"]).notNull(),
+  safetyLevel: safetyLevelEnum("safetyLevel").notNull(),
   
   // سبب عدم الأمان (إن وجد) - شرح تفصيلي للمخاطر الصحية
   reason: text("reason"),
   
   // هل يسبب حساسية (1 = نعم، 0 = لا)
-  isCausesAllergy: int("isCausesAllergy").default(0),
+  isCausesAllergy: integer("isCausesAllergy").default(0),
   
   // هل المكون سام أو ضار (1 = نعم، 0 = لا)
-  isToxic: int("isToxic").default(0),
+  isToxic: integer("isToxic").default(0),
   
   // تاريخ إضافة المكون إلى قاعدة البيانات
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   
   // تاريخ آخر تحديث لمعلومات المكون
-  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().notNull(),
 });
 
 export type Ingredient = typeof ingredients.$inferSelect;
@@ -159,9 +169,9 @@ export type InsertIngredient = typeof ingredients.$inferInsert;
  * يُستخدم لتنبيه المستخدم عند وجود مادة قد تسبب حساسية
  * مثل: الفول السوداني، الجلوتين، اللاكتوز، المحار، إلخ
  */
-export const allergies = mysqlTable("allergies", {
+export const allergies = pgTable("allergies", {
   // معرّف فريد للحساسية
-  id: int("id").autoincrement().primaryKey(),
+  id: serial("id").primaryKey(),
   
   // اسم الحساسية بالعربية (مثل: حساسية الفول السوداني)
   nameAr: varchar("nameAr", { length: 255 }).notNull(),
@@ -187,15 +197,15 @@ export type InsertAllergy = typeof allergies.$inferInsert;
  * يحدد أي مكون يسبب أي حساسية
  * مثال: المكون "الفول السوداني" يسبب "حساسية الفول السوداني"
  */
-export const ingredientAllergies = mysqlTable("ingredient_allergies", {
+export const ingredientAllergies = pgTable("ingredient_allergies", {
   // معرّف فريد للعلاقة
-  id: int("id").autoincrement().primaryKey(),
+  id: serial("id").primaryKey(),
   
   // معرّف المكون (مفتاح أجنبي يشير إلى جدول المكونات)
-  ingredientId: int("ingredientId").notNull(),
+  ingredientId: integer("ingredientId").notNull(),
   
   // معرّف الحساسية (مفتاح أجنبي يشير إلى جدول الحساسيات)
-  allergyId: int("allergyId").notNull(),
+  allergyId: integer("allergyId").notNull(),
   
   // تاريخ إضافة العلاقة
   createdAt: timestamp("createdAt").defaultNow().notNull(),
@@ -210,15 +220,15 @@ export type InsertIngredientAllergy = typeof ingredientAllergies.$inferInsert;
  * يُستخدم لاقتراح بدائل صحية للمستخدم عند اكتشاف مكون ضار
  * مثال: بدل السكر الأبيض → استخدم العسل أو الستيفيا
  */
-export const healthyAlternatives = mysqlTable("healthy_alternatives", {
+export const healthyAlternatives = pgTable("healthy_alternatives", {
   // معرّف فريد للبديل
-  id: int("id").autoincrement().primaryKey(),
+  id: serial("id").primaryKey(),
   
   // معرّف المكون الأصلي (الضار) - مفتاح أجنبي
-  originalIngredientId: int("originalIngredientId").notNull(),
+  originalIngredientId: integer("originalIngredientId").notNull(),
   
   // معرّف البديل الصحي - مفتاح أجنبي
-  alternativeIngredientId: int("alternativeIngredientId").notNull(),
+  alternativeIngredientId: integer("alternativeIngredientId").notNull(),
   
   // وصف البديل والفوائد الصحية له
   description: text("description"),
@@ -235,15 +245,15 @@ export type InsertHealthyAlternative = typeof healthyAlternatives.$inferInsert;
  * يُستخدم لعرض السجل والإحصائيات وتتبع تاريخ البحث
  * يساعد المستخدم على مراجعة التحليلات السابقة
  */
-export const analyses = mysqlTable("analyses", {
+export const analyses = pgTable("analyses", {
   // معرّف فريد للتحليل
-  id: int("id").autoincrement().primaryKey(),
+  id: serial("id").primaryKey(),
   
   // معرّف المستخدم الذي قام بالتحليل (مفتاح أجنبي)
-  userId: int("userId").notNull(),
+  userId: integer("userId").notNull(),
   
   // معرّف الغذاء (إن كان معروفاً في قاعدة البيانات)
-  foodId: int("foodId"),
+  foodId: integer("foodId"),
   
   // اسم الغذاء المدخل من قبل المستخدم
   foodName: varchar("foodName", { length: 255 }).notNull(),
@@ -263,13 +273,13 @@ export const analyses = mysqlTable("analyses", {
   analysisResult: text("analysisResult").notNull(),
   
   // درجة الصحة الكلية (من 0 إلى 100)
-  healthScore: int("healthScore"),
+  healthScore: integer("healthScore"),
   
   // هل يحتوي على مواد ضارة (1 = نعم، 0 = لا)
-  containsDangerousIngredients: int("containsDangerousIngredients").default(0),
+  containsDangerousIngredients: integer("containsDangerousIngredients").default(0),
   
   // هل يحتوي على مواد قد تسبب حساسية (1 = نعم، 0 = لا)
-  containsAllergens: int("containsAllergens").default(0),
+  containsAllergens: integer("containsAllergens").default(0),
   
   // تاريخ إجراء التحليل
   createdAt: timestamp("createdAt").defaultNow().notNull(),
@@ -283,12 +293,12 @@ export type InsertAnalysis = typeof analyses.$inferInsert;
  * يحتوي على التفضيلات الشخصية لكل مستخدم
  * مثل: الحساسيات الشخصية، الأغذية المفضلة، الأهداف الصحية
  */
-export const userPreferences = mysqlTable("user_preferences", {
+export const userPreferences = pgTable("user_preferences", {
   // معرّف فريد للتفضيل
-  id: int("id").autoincrement().primaryKey(),
+  id: serial("id").primaryKey(),
   
   // معرّف المستخدم (مفتاح أجنبي)
-  userId: int("userId").notNull().unique(),
+  userId: integer("userId").notNull().unique(),
   
   // الحساسيات الشخصية للمستخدم (JSON - قائمة معرفات الحساسيات)
   personalAllergies: text("personalAllergies"),
@@ -300,13 +310,13 @@ export const userPreferences = mysqlTable("user_preferences", {
   healthGoals: text("healthGoals"),
   
   // السعرات الحرارية اليومية المستهدفة
-  dailyCalorieTarget: int("dailyCalorieTarget"),
+  dailyCalorieTarget: integer("dailyCalorieTarget"),
   
   // تاريخ إنشاء التفضيلات
   createdAt: timestamp("createdAt").defaultNow().notNull(),
   
   // تاريخ آخر تحديث للتفضيلات
-  updatedAt: timestamp("updatedAt").defaultNow().onUpdateNow().notNull(),
+  updatedAt: timestamp("updatedAt").defaultNow().notNull(),
 });
 
 export type UserPreference = typeof userPreferences.$inferSelect;
